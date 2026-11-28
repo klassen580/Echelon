@@ -188,7 +188,7 @@ const scopeRule = m => !S.scope || !S.scope.trim() || !['work', 'sum', 'web'].in
   : `\n\nOUR OPERATION (applies to everything you produce): ${S.scope.trim()}\nLeave out rules, procedures and content that don't apply to this operation, unless the task explicitly asks for them. Don't mention what you left out unless it matters.`;
 const rulesFor = m => { const r = RULES.filter(x => x.scope === 'all' || x.scope === (m === 'web' ? 'work' : m)).map(x => '- ' + x.text); return scopeRule(m) + (r.length ? '\n\nSTANDING RULES FROM THE USER (always follow these):\n' + r.join('\n') : ''); };
 function renderRules(){
-  $('rules').innerHTML = RULES.length ? RULES.map(r => `<div class="item"><div>${esc(r.text)}<small>${{all:'Everywhere',work:'Work only',create:'Create only'}[r.scope]}</small></div><button class="sm" data-delrule="${r.id}">Remove</button></div>`).join('') : '<p class="hint">No rules yet.</p>';
+  $('rules').innerHTML = RULES.length ? RULES.map(r => `<div class="item"><div>${esc(r.text)}<small>${{all:'Everywhere',work:'Work only',create:'Create only'}[r.scope]}</small></div><button class="sm" data-delrule="${esc(r.id)}">Remove</button></div>`).join('') : '<p class="hint">No rules yet.</p>';
 }
 document.addEventListener('click', e => { if (e.target.dataset.delrule) { RULES = RULES.filter(r => r.id !== e.target.dataset.delrule); saveRules(); } });
 $('addrule').onclick = () => { const t = $('newrule').value.trim(); if (!t) return; RULES.push({id: uid(), text: t, scope: $('newrulescope').value}); $('newrule').value = ''; saveRules(); toast('Rule added'); };
@@ -231,7 +231,7 @@ function gate(html, collect, est){
   });
 }
 const approvePlan = (p, est) => gate(`<h3>Approve the plan</h3><p class="hint" style="color:var(--go)">${est || ''}</p><p class="hint">Untick steps to skip them, or edit what each team does.</p>` +
-  p.steps.map((s, i) => `<div class="gi"><label><input type="checkbox" id="gp_c${i}" checked> ${s.id} · ${AGENTS[s.agent].n}, ${s.team.replace('_', ' ')}${s.needs.length ? ' (after ' + s.needs.join(', ') + ')' : ''}</label><textarea id="gp_t${i}" aria-label="Task for ${s.id}">${esc(s.task)}</textarea>${s.team === 'images' && BANK.length ? `<select id="gp_b${i}" aria-label="Image source for ${s.id}" style="margin-top:6px"><option value="">Draw a new image</option>${BANK.map(b => `<option value="${b.id}"${s.bank === b.id ? ' selected' : ''}>Use from bank: ${esc(b.title.slice(0, 60))}</option>`).join('')}</select>` : ''}</div>`).join(''),
+  p.steps.map((s, i) => `<div class="gi"><label><input type="checkbox" id="gp_c${i}" checked> ${s.id} · ${AGENTS[s.agent].n}, ${s.team.replace('_', ' ')}${s.needs.length ? ' (after ' + s.needs.join(', ') + ')' : ''}</label><textarea id="gp_t${i}" aria-label="Task for ${s.id}">${esc(s.task)}</textarea>${s.team === 'images' && BANK.length ? `<select id="gp_b${i}" aria-label="Image source for ${s.id}" style="margin-top:6px"><option value="">Draw a new image</option>${BANK.map(b => `<option value="${esc(b.id)}"${s.bank === b.id ? ' selected' : ''}>Use from bank: ${esc(b.title.slice(0, 60))}</option>`).join('')}</select>` : ''}</div>`).join(''),
   () => { const keep = p.steps.filter((s, i) => { s.task = $('gp_t' + i).value.trim() || s.task; const bs = $('gp_b' + i); if (bs) { if (bs.value) s.bank = bs.value; else delete s.bank; } return $('gp_c' + i).checked; });
     if (!keep.length) throw new Error('Keep at least one step'); const ids = new Set(keep.map(s => s.id)); keep.forEach(s => s.needs = s.needs.filter(n => ids.has(n))); return {...p, steps: keep}; });
 const approveCourse = (d, est) => gate(`<h3>Approve the course: ${esc(d.title)}</h3><p class="hint" style="color:var(--go)">${est}</p><p class="hint">${esc(d.summary || '')} Edit module titles and focus, choose what to build for each, or untick a module to skip it.</p>` +
@@ -582,7 +582,7 @@ for(const t of tabs.slice(1,${max})){try{t.click();await new Promise(r=>setTimeo
 parent.postMessage({snap:shots},'*');},1200));<\/script>`;
     const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts'); f.style.cssText = 'position:absolute;left:-9999px;width:390px;height:844px';
     let done = false; const fin = s => { if (done) return; done = true; removeEventListener('message', on); f.remove(); resolve(s); };
-    const on = e => { if (e.source === f.contentWindow && e.data && Array.isArray(e.data.snap)) fin(e.data.snap); };
+    const on = e => { if (e.source === f.contentWindow && e.data && Array.isArray(e.data.snap)) fin(e.data.snap.filter(s => typeof s === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]*$/.test(s))); };  // the app in the frame is untrusted: keep only picture data
     addEventListener('message', on); setTimeout(() => fin([]), 25000);
     const page = withShim(html); f.srcdoc = /<\/body>/i.test(page) ? page.replace(/<\/body>(?![\s\S]*<\/body>)/i, probe + '</body>') : page + probe;
     document.body.appendChild(f);
@@ -610,7 +610,7 @@ async function fitLike(newUrl, old){
 function restyleBoard(){
   return `<div class="agent" style="grid-column:1/-1"><h3 class="Studio">Studio · restyle</h3>${['Photographer', 'Art director', 'Illustrator', 'Designer', 'QA tester'].map(r => `<div class="role" id="im-${slug(r)}"><span class="dot"></span>${r}</div>`).join('')}</div>`;
 }
-const shotRow = list => `<div style="display:flex;gap:6px;overflow-x:auto;margin-top:6px">${list.map(u => `<img src="${u}" alt="App screen" style="width:120px;border-radius:8px;border:1px solid var(--line)">`).join('')}</div>`;
+const shotRow = list => `<div style="display:flex;gap:6px;overflow-x:auto;margin-top:6px">${list.map(u => `<img src="${esc(u)}" alt="App screen" style="width:120px;border-radius:8px;border:1px solid var(--line)">`).join('')}</div>`;
 async function restyleApp(file, focus, gates){
   const st = (r, c) => { const el = $('im-' + slug(r)); if (el) el.className = 'role ' + c; };
   const raw = await file.text();
@@ -659,7 +659,7 @@ async function restyleApp(file, focus, gates){
     $('gate').querySelectorAll('[data-lkfull]').forEach(b => b.onclick = () => { const k = b.dataset.lkfull; freeURLs('look' + k); window.open(objURL('look' + k, new Blob([sealedPage(pages[k], k === 'now' ? 'Now' : styles[k].name)], {type: 'text/html'})), '_blank'); });
     if ($('lk_sample')) $('lk_sample').onclick = async () => {
       const b = $('lk_sample'); b.disabled = true; b.textContent = 'Drawing samples...'; const p0 = pics[0];
-      await Promise.all(styles.map(async (x, i) => { try { samplePics[i] = await redraw(p0, x); const u = p0.prefix ? samplePics[i] : `data:${p0.mime};base64,${samplePics[i]}`; if ($('lk_pic' + i)) $('lk_pic' + i).innerHTML = `<img class="lkpic" src="${u}" alt="Sample picture in ${esc(x.name)}">`; }
+      await Promise.all(styles.map(async (x, i) => { try { samplePics[i] = await redraw(p0, x); const u = p0.prefix ? samplePics[i] : `data:${p0.mime};base64,${samplePics[i]}`; if ($('lk_pic' + i)) $('lk_pic' + i).innerHTML = `<img class="lkpic" src="${esc(u)}" alt="Sample picture in ${esc(x.name)}">`; }
         catch (e) { if ($('lk_pic' + i)) $('lk_pic' + i).innerHTML = `<br><span class="hint">Sample failed: ${esc(e.message.slice(0, 80))}</span>`; } }));
       b.textContent = 'Samples drawn'; $('lk_sout').innerHTML = `Original: <img src="${p0.url}" alt="Original picture" style="width:72px;height:72px;object-fit:cover;border-radius:8px;vertical-align:middle">`; };
     const r = await gp;

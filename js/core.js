@@ -59,7 +59,7 @@ async function renderIdle(){
   box.innerHTML = `<h2 style="margin:0">Your team</h2><p class="hint">${MODE === 'work' ? 'Everything is built from your Work library, with every fact cited.' : 'Open for ideas, apps and anything creative.'}</p>
     <div class="tm">${team.map(([n, k, d]) => `<div class="agent ag"><h3 class="${n}">${n}</h3><p>${d}</p><div class="k ${on(k) ? 'ok' : 'st'}">${on(k) ? (demo ? 'Demo' : 'Connected') : 'No key yet'}</div></div>`).join('')}</div>
     <div class="stats"><div><div class="st">This month</div><div class="big">${money(tot)}</div><div class="st">${cur.runs || 0} run(s)</div></div><div><div class="st">${MODE === 'work' ? 'Work library' : 'Create library'}</div><div class="big">${docs}</div><div class="st">document(s) in use</div></div></div>
-    ${runs.length ? `<h3 style="margin-top:16px">Recent</h3><div class="list" style="margin-top:8px">${runs.map(r => `<div class="item"><div>${esc(r.title)}<small>${new Date(r.at).toLocaleDateString()}${r.project ? ' · ' + esc(r.project) : ''}</small></div><button class="sm" data-open="${r.id}">Open</button></div>`).join('')}</div>` : '<p class="hint" style="margin-top:14px">Your finished work will show up here.</p>'}`;
+    ${runs.length ? `<h3 style="margin-top:16px">Recent</h3><div class="list" style="margin-top:8px">${runs.map(r => `<div class="item"><div>${esc(r.title)}<small>${new Date(r.at).toLocaleDateString()}${r.project ? ' · ' + esc(r.project) : ''}</small></div><button class="sm" data-open="${esc(r.id)}">Open</button></div>`).join('')}</div>` : '<p class="hint" style="margin-top:14px">Your finished work will show up here.</p>'}`;
 }
 function renderStatus(){
   renderIdle();

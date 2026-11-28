@@ -549,9 +549,9 @@ function renderMaster(){
   const out = $('masterout'); if (!out) return; const M = MASTER; try { outChanged(); } catch (e) {}
   if (!M) { out.innerHTML = '<p class="hint">No master deck yet.</p>'; return; }
   const I = M.info;
-  out.innerHTML = `<div class="gi" style="margin-top:10px">${I.thumb ? `<img src="${I.thumb}" alt="First slide of your master deck" style="width:100%;border-radius:8px;margin-bottom:8px">` : ''}
+  out.innerHTML = `<div class="gi" style="margin-top:10px">${I.thumb ? `<img src="${esc(I.thumb)}" alt="First slide of your master deck" style="width:100%;border-radius:8px;margin-bottom:8px">` : ''}
     <p style="margin:0">${esc(M.file)}</p>
-    <p class="hint">Title and section slides copy slide 1 (${esc(I.layouts[0])}). Content slides copy slide ${I.ci + 1} (${esc(I.layouts[1])}). Accent <span class="swatch" style="background:#${I.accent}"></span> Heading <span class="swatch" style="background:#${I.heading}"></span>${I.hasNotes ? '' : '<br><b>No notes page in this master</b>, so speaker notes can\'t be copied. Add a note to any slide in it and upload it again.'}</p>
+    <p class="hint">Title and section slides copy slide 1 (${esc(I.layouts[0])}). Content slides copy slide ${esc(I.ci + 1)} (${esc(I.layouts[1])}). Accent <span class="swatch" style="background:#${esc(I.accent)}"></span> Heading <span class="swatch" style="background:#${esc(I.heading)}"></span>${I.hasNotes ? '' : '<br><b>No notes page in this master</b>, so speaker notes can\'t be copied. Add a note to any slide in it and upload it again.'}</p>
     <label class="f" for="mx_pre">Title prefix (shown as "Prefix | Topic", leave blank for none)</label><input type="text" id="mx_pre" value="${esc(M.prefix)}" placeholder="e.g. FMA">
     <label class="chk"><input type="checkbox" id="mx_work"${M.use.work ? ' checked' : ''}> Every Work deck follows it</label>
     <label class="chk"><input type="checkbox" id="mx_create"${M.use.create ? ' checked' : ''}> Every Create deck follows it</label>
@@ -673,11 +673,11 @@ $('brandin').onchange = async e => { try { await lib('zip'); } catch (x) { toast
 };
 function renderBrand(d){
   const out = $('brandout'); const B = d || BRAND; if (!B) { out.innerHTML = '<p class="hint">No template yet. Decks use the Echelon style.</p>'; return; }
-  const pick = (k, label) => `<label class="f">${label}</label><div class="media">${['', ...B.media.map((m, i) => i)].map(i => i === '' ? `<label><input type="radio" name="b_${k}" value=""${!B[k] ? ' checked' : ''}> None</label>` : `<label><input type="radio" name="b_${k}" value="${i}"${B[k] === B.media[i].data ? ' checked' : ''}> <img src="${B.media[i].data}" alt="${esc(B.media[i].name)}">${esc(B.media[i].name)}</label>`).join('')}</div>`;
+  const pick = (k, label) => `<label class="f">${label}</label><div class="media">${['', ...B.media.map((m, i) => i)].map(i => i === '' ? `<label><input type="radio" name="b_${k}" value=""${!B[k] ? ' checked' : ''}> None</label>` : `<label><input type="radio" name="b_${k}" value="${i}"${B[k] === B.media[i].data ? ' checked' : ''}> <img src="${esc(B.media[i].data)}" alt="${esc(B.media[i].name)}">${esc(B.media[i].name)}</label>`).join('')}</div>`;
   out.innerHTML = `<div class="gi" style="margin-top:10px">
     <p style="margin:0">${esc(B.file)}</p>
-    <p class="hint">Colours: ${['heading', 'accent', 'ink', 'title'].map(k => `<span class="swatch" style="background:#${B.colors[k]}" title="${k}"></span>`).join('')} · Fonts: ${esc(B.fontHead)} / ${esc(B.fontBody)}</p>
-    <div class="row"><div><label class="f" for="b_head">Heading colour</label><input type="text" id="b_head" value="${B.colors.heading}"></div><div><label class="f" for="b_acc">Accent colour</label><input type="text" id="b_acc" value="${B.colors.accent}"></div></div>
+    <p class="hint">Colours: ${['heading', 'accent', 'ink', 'title'].map(k => `<span class="swatch" style="background:#${esc(B.colors[k])}" title="${k}"></span>`).join('')} · Fonts: ${esc(B.fontHead)} / ${esc(B.fontBody)}</p>
+    <div class="row"><div><label class="f" for="b_head">Heading colour</label><input type="text" id="b_head" value="${esc(B.colors.heading)}"></div><div><label class="f" for="b_acc">Accent colour</label><input type="text" id="b_acc" value="${esc(B.colors.accent)}"></div></div>
     <div class="row"><div><label class="f" for="b_fh">Heading font</label><input type="text" id="b_fh" value="${esc(B.fontHead)}"></div><div><label class="f" for="b_fb">Body font</label><input type="text" id="b_fb" value="${esc(B.fontBody)}"></div></div>
     ${B.media.length ? pick('titleBg', 'Title slide background') + pick('contentBg', 'Content slide background') + pick('logo', 'Logo') : '<p class="hint">No pictures found in the template, so colours and fonts only.</p>'}
     <label class="f" for="b_pos">Logo position</label><select id="b_pos">${[['br', 'Bottom right'], ['bl', 'Bottom left'], ['tr', 'Top right'], ['tl', 'Top left']].map(([v, l]) => `<option value="${v}"${B.logoPos === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
@@ -700,7 +700,7 @@ let BANK = [];
 async function loadBank(mode){ BANK = (await dbAll('images')).filter(x => x.kind === 'bank' && (x.lib || 'work') === mode); return BANK; }
 async function renderBank(){
   const items = (await dbAll('images')).filter(x => x.kind === 'bank' && (x.lib || 'work') === LIBVIEW);
-  $('bankgrid').innerHTML = items.length ? items.map(x => `<figure><img src="${x.data}" alt="${esc(x.title)}"><figcaption>${esc(x.title)}${x.tags ? ' · ' + esc(x.tags) : ''}</figcaption><button data-delbank="${x.id}" aria-label="Remove ${esc(x.title)}">×</button></figure>`).join('') : '<p class="hint">Nothing saved yet. Use "Save to bank" under any image in a finished run.</p>';
+  $('bankgrid').innerHTML = items.length ? items.map(x => `<figure><img src="${esc(x.data)}" alt="${esc(x.title)}"><figcaption>${esc(x.title)}${x.tags ? ' · ' + esc(x.tags) : ''}</figcaption><button data-delbank="${esc(x.id)}" aria-label="Remove ${esc(x.title)}">×</button></figure>`).join('') : '<p class="hint">Nothing saved yet. Use "Save to bank" under any image in a finished run.</p>';
 }
 document.addEventListener('click', async e => { if (e.target.dataset.delbank) { await dbDel('images', e.target.dataset.delbank); renderBank(); } });
 
@@ -712,7 +712,7 @@ document.addEventListener('click', async e => {
   const t = e.target, id = t.dataset.revise || t.dataset.label || t.dataset.bank; if (!id || !CURRENT) return;
   const r = CURRENT.results[id], cur = r.images[r.pick ?? 0];
   if (t.dataset.revise) {
-    imgTool(`<h3>Revise image ${esc(id)}</h3><img src="${cur}" alt="" style="width:100%;border-radius:10px;margin-top:8px"><label class="f" for="rv_txt">What should change?</label><textarea id="rv_txt" placeholder="e.g. Zoom in on the hydraulic pumps and make the reservoir amber"></textarea><button class="go" id="rv_go">Revise with ChatGPT</button><p class="hint" id="rv_out"></p>`);
+    imgTool(`<h3>Revise image ${esc(id)}</h3><img src="${esc(cur)}" alt="" style="width:100%;border-radius:10px;margin-top:8px"><label class="f" for="rv_txt">What should change?</label><textarea id="rv_txt" placeholder="e.g. Zoom in on the hydraulic pumps and make the reservoir amber"></textarea><button class="go" id="rv_go">Revise with ChatGPT</button><p class="hint" id="rv_out"></p>`);
     $('rv_go').onclick = async () => {
       const ins = $('rv_txt').value.trim(); if (!ins) { toast('Describe the change first'); return; }
       if (opBusy()) return; DEMO = $('demo').checked; if (!DEMO && !S.k_openai) { toast('Add your OpenAI key in Settings'); return; }
@@ -727,7 +727,7 @@ document.addEventListener('click', async e => {
   if (t.dataset.label) labelEditor(id, cur);
   if (t.dataset.bank) {
     const def = (r.text.split('Shows: ')[1] || '').split('. Critic')[0] || id;
-    imgTool(`<h3>Save to image bank</h3><img src="${cur}" alt="" style="width:100%;border-radius:10px;margin-top:8px"><label class="f" for="bk_title">Name</label><input type="text" id="bk_title" value="${esc(def.slice(0, 80))}"><label class="f" for="bk_tags">Tags</label><input type="text" id="bk_tags" placeholder="e.g. hydraulics, system B, schematic"><button class="go" id="bk_go">Save to ${CURRENT.mode === 'work' ? 'Work' : 'Create'} image bank</button>`);
+    imgTool(`<h3>Save to image bank</h3><img src="${esc(cur)}" alt="" style="width:100%;border-radius:10px;margin-top:8px"><label class="f" for="bk_title">Name</label><input type="text" id="bk_title" value="${esc(def.slice(0, 80))}"><label class="f" for="bk_tags">Tags</label><input type="text" id="bk_tags" placeholder="e.g. hydraulics, system B, schematic"><button class="go" id="bk_go">Save to ${CURRENT.mode === 'work' ? 'Work' : 'Create'} image bank</button>`);
     $('bk_go').onclick = async () => { await dbPut('images', {id: uid(), kind: 'bank', lib: CURRENT.mode || 'create', title: $('bk_title').value.trim() || def, tags: $('bk_tags').value.trim(), data: await shrink(cur, 1600), at: Date.now()}); $('it_close').click(); toast('Saved to the image bank'); renderBank(); };
   }
 });

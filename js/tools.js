@@ -157,7 +157,7 @@ $('sumsave').onclick = async () => {
 };
 async function renderSumHistory(){
   const runs = (await runMeta()).filter(r => r.mode === 'sum').sort((a, b) => b.at - a.at);
-  $('sumhist').innerHTML = runs.length ? runs.slice(0, 15).map(r => `<div class="item"><div>${esc(r.title.replace(/^Summary: /, ''))}<small>${new Date(r.at).toLocaleString()}${r.cost && !r.demo ? ' · ' + money(r.cost.total) : ''}</small></div><div class="btns" style="margin:0"><button class="sm" data-sumopen="${r.id}">Open</button><button class="sm" data-delrun="${r.id}">Delete</button></div></div>`).join('') : '<p class="hint">Nothing yet.</p>';
+  $('sumhist').innerHTML = runs.length ? runs.slice(0, 15).map(r => `<div class="item"><div>${esc(r.title.replace(/^Summary: /, ''))}<small>${new Date(r.at).toLocaleString()}${r.cost && !r.demo ? ' · ' + money(r.cost.total) : ''}</small></div><div class="btns" style="margin:0"><button class="sm" data-sumopen="${esc(r.id)}">Open</button><button class="sm" data-delrun="${esc(r.id)}">Delete</button></div></div>`).join('') : '<p class="hint">Nothing yet.</p>';
 }
 document.addEventListener('click', async e => {
   if (e.target.dataset.sumopen) { const r = (await dbAll('runs')).find(x => x.id === e.target.dataset.sumopen); if (r) { showSum(r, false); $('sumres').scrollIntoView({behavior: 'smooth', block: 'start'}); } }

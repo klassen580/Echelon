@@ -105,7 +105,7 @@ async function showRevReport(id){
   c.innerHTML = `<h3>${esc(d.source)}: Rev ${esc(r.from)} → Rev ${esc(r.to)}</h3>
     <p class="hint">Changed pages: ${pg(r.changed)}<br>New pages: ${pg(r.added)}<br>Removed pages (old numbering): ${pg(r.removed)}<br>${r.total - r.changed.length - r.added.length} pages unchanged</p>
     <h3 style="margin-top:10px">Outputs built from Rev ${esc(r.from)}</h3>
-    ${runs.length ? '<div class="list">' + runs.map(x => `<div class="item"><div>${esc(x.title)}<small>${esc(x.project || '')} · ${new Date(x.at).toLocaleDateString()}</small></div><button class="sm" data-open="${x.id}">Open</button></div>`).join('') + '</div><p class="hint">These may now be out of date. Rebuild or update them.</p>' : '<p class="hint">No saved outputs cite the old revision.</p>'}
+    ${runs.length ? '<div class="list">' + runs.map(x => `<div class="item"><div>${esc(x.title)}<small>${esc(x.project || '')} · ${new Date(x.at).toLocaleDateString()}</small></div><button class="sm" data-open="${esc(x.id)}">Open</button></div>`).join('') + '</div><p class="hint">These may now be out of date. Rebuild or update them.</p>' : '<p class="hint">No saved outputs cite the old revision.</p>'}
     <div class="btns"><button class="go" id="rv_brief" style="margin-top:0;width:auto;flex:1">Draft "What's new in Rev ${esc(r.to)}" briefing</button><button id="rv_close">Close</button></div>`;
   $('rv_close').onclick = () => { c.hidden = true; };
   $('rv_brief').onclick = () => whatsNew(d, old);
@@ -285,16 +285,16 @@ async function renderLibrary(){
   const cnt = f => docs.filter(d => folderOf(d) === f).length + refs.filter(r => folderOf(r) === f).length;
   $('folders').innerHTML = F.map(f => `<div class="item"><div><input type="text" value="${esc(f)}" data-folder="${esc(f)}" aria-label="Folder name" style="padding:8px"><small>${cnt(f)} item(s)</small></div>${f === 'General' ? '<span class="st">Default</span>' : `<button class="sm" data-delfolder="${esc(f)}">Delete</button>`}</div>`).join('');
   const up = $('upfolder').value; $('upfolder').innerHTML = F.map(f => `<option>${esc(f)}</option>`).join(''); if (F.includes(up)) $('upfolder').value = up;
-  const fsel = (kind, x) => `<select data-${kind}="${x.id}" data-k="folder" aria-label="Folder" style="padding:6px;margin-top:6px;font-size:14px">${F.map(f => `<option${f === folderOf(x) ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select>`;
+  const fsel = (kind, x) => `<select data-${kind}="${esc(x.id)}" data-k="folder" aria-label="Folder" style="padding:6px;margin-top:6px;font-size:14px">${F.map(f => `<option${f === folderOf(x) ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select>`;
   $('docs').innerHTML = docs.length ? F.filter(f => docs.some(d => folderOf(d) === f)).map(f => `<div class="ghead">${esc(f)}</div>` + docs.filter(d => folderOf(d) === f).map(d => `<div class="item"><div>
-      <input type="text" value="${esc(d.source)}" data-doc="${d.id}" data-k="source" aria-label="Document name" style="padding:8px">
-      <input type="text" value="${esc(d.rev)}" data-doc="${d.id}" data-k="rev" aria-label="Revision" placeholder="Revision" style="padding:8px;margin-top:6px">
+      <input type="text" value="${esc(d.source)}" data-doc="${esc(d.id)}" data-k="source" aria-label="Document name" style="padding:8px">
+      <input type="text" value="${esc(d.rev)}" data-doc="${esc(d.id)}" data-k="rev" aria-label="Revision" placeholder="Revision" style="padding:8px;margin-top:6px">
       ${fsel('doc', d)}<small>${isWeb(d) ? `\uD83C\uDF10 Web source · <a href="${esc(safeURL(d.url))}" target="_blank" rel="noopener">${esc(webHost(d.url))}</a> · looked up live when a run needs it` : `${esc(d.name)} · ${d.passages.length} passages`}${d.ai ? ` · ${d.ai.pages} page(s) read by ${d.ai.by}` : ''}</small>
-      ${d.superseded ? `<small class="lock">Superseded by a newer revision, not used in runs</small>` : ''}${d.revReport ? `<button class="sm" data-revrep="${d.id}" style="margin-top:6px">${d.revReport.seen ? '' : '\u26A0 '}Revision report: ${d.revReport.changed.length + d.revReport.added.length} page(s) changed</button>` : ''}
-      ${isWeb(d) ? `<button class="sm" data-websearch="${d.id}" style="margin-top:6px">\uD83D\uDD0E Search it</button>` : `<button class="sm" data-outside="${d.id}" style="margin-top:6px">\uD83C\uDF10 Outside check${d.outside ? ` · last ${new Date(d.outside.at).toLocaleDateString()}` : ''}</button>`}</div>
-      <button class="sm" data-deldoc="${d.id}">Remove</button></div>`).join('')).join('') : `<p class="hint">${lq ? 'Nothing matches that search.' : 'No documents yet.'}</p>`;
+      ${d.superseded ? `<small class="lock">Superseded by a newer revision, not used in runs</small>` : ''}${d.revReport ? `<button class="sm" data-revrep="${esc(d.id)}" style="margin-top:6px">${d.revReport.seen ? '' : '\u26A0 '}Revision report: ${d.revReport.changed.length + d.revReport.added.length} page(s) changed</button>` : ''}
+      ${isWeb(d) ? `<button class="sm" data-websearch="${esc(d.id)}" style="margin-top:6px">\uD83D\uDD0E Search it</button>` : `<button class="sm" data-outside="${esc(d.id)}" style="margin-top:6px">\uD83C\uDF10 Outside check${d.outside ? ` · last ${new Date(d.outside.at).toLocaleDateString()}` : ''}</button>`}</div>
+      <button class="sm" data-deldoc="${esc(d.id)}">Remove</button></div>`).join('')).join('') : `<p class="hint">${lq ? 'Nothing matches that search.' : 'No documents yet.'}</p>`;
   freeURLs('refs');
-  $('refs').innerHTML = refs.length ? F.filter(f => refs.some(r => folderOf(r) === f)).map(f => `<div class="ghead">${esc(f)}</div><div class="refs">` + refs.filter(r => folderOf(r) === f).map(r => `<figure><img alt="${esc(r.name)}" src="${objURL('refs', r.blob)}"><figcaption>${esc(r.name)}</figcaption>${fsel('ref', r)}<button data-delref="${r.id}" aria-label="Remove ${esc(r.name)}">×</button></figure>`).join('') + '</div>').join('') : '<p class="hint">No photos yet.</p>';
+  $('refs').innerHTML = refs.length ? F.filter(f => refs.some(r => folderOf(r) === f)).map(f => `<div class="ghead">${esc(f)}</div><div class="refs">` + refs.filter(r => folderOf(r) === f).map(r => `<figure><img alt="${esc(r.name)}" src="${objURL('refs', r.blob)}"><figcaption>${esc(r.name)}</figcaption>${fsel('ref', r)}<button data-delref="${esc(r.id)}" aria-label="Remove ${esc(r.name)}">×</button></figure>`).join('') + '</div>').join('') : '<p class="hint">No photos yet.</p>';
   renderPicker(allDocs, allRefs); renderBank();
 }
 function renderPicker(allDocs, allRefs){
