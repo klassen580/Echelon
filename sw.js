@@ -2,8 +2,11 @@
 // Always tries the internet first so a new version shows up straight away;
 // the saved copy is used only when there is no connection.
 // It never touches AI, Google or other outside requests.
-const CACHE = 'echelon-v5';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'echelon-v6';
+// Every file the page needs to open offline. Add new files here and bump CACHE whenever this list changes.
+const CORE = ['./', './index.html', './css/app.css',
+  './js/core.js', './js/library.js', './js/providers.js', './js/office.js', './js/studio.js', './js/workspaces.js', './js/run.js', './js/tools.js', './js/boot.js',
+  './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
