@@ -29,7 +29,7 @@ function vPanel(){
   p.innerHTML = `<h3>Echelon v${APP.version}</h3><p class="hint" style="margin:0">Released ${fmt(APP.date)}${onHost ? '' : ' · opened from a file'}</p>
     <p style="margin:10px 0 0">${status}</p>
     ${notes.length ? `<p style="margin:10px 0 0;font-weight:500">${VSTATE === 'update' ? 'What\'s new in v' + esc(VREMOTE.version) : 'In this version'}</p><ul>${notes.map(n => '<li>' + esc(n) + '</li>').join('')}</ul>` : ''}
-    ${VSTATE === 'update' && !onHost ? '<p class="hint">You opened Echelon from a file, which doesn\'t update itself. Open the hosted version, or download the new file from GitHub.</p>' : ''}
+    ${VSTATE === 'update' && !onHost ? '<p class="hint">You opened Echelon from a file, which doesn\'t update itself. Open the hosted version, or download the new version from GitHub (Code → Download ZIP) and replace the whole folder.</p>' : ''}
     <div class="btns">${VSTATE === 'update' ? (onHost ? '<button class="go" id="v_get" style="margin:0">Update now</button>' : `<a class="go" id="v_get" href="${HOSTED}" target="_blank" rel="noopener" style="margin:0;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px">Open the latest version</a>`) : ''}
     <button id="v_chk">Check again</button><button id="v_x">Close</button></div>`;
   $('v_x').onclick = () => { p.remove(); $('vchip').focus(); }; if (fresh) setTimeout(() => ($('v_get') || $('v_x')).focus(), 0); $('v_chk').onclick = () => { VSTATE = 'checking'; vRender(); vPanel(); vCheck(); };

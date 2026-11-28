@@ -153,12 +153,12 @@ async function geminiImages(prompt, n, refs = [], shape = 'wide'){
   if (DEMO) { await sleep(1200); meter('gemini', n * price().gemini_image_estimate); return Array.from({length: n}, (_, i) => demoImage('Gemini: ' + prompt, i + 3)); }
   const b64 = blob => new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
   const refParts = await Promise.all(refs.map(async r => { const u = await b64(r.blob); return {inlineData: {mimeType: u.slice(5, u.indexOf(';')), data: u.slice(u.indexOf(',') + 1)}}; }));
-  const url = GEM + encodeURIComponent(S.m_gimg) + ':generateContent?key=' + encodeURIComponent(need('k_gemini'));
+  const url = GEM + encodeURIComponent(S.m_gimg) + ':generateContent';
   const one = async () => {
     const body = cfg => ({contents: [{role: 'user', parts: [{text: prompt + '\n\nLandscape 3:2 image for a training slide. Any labels must be spelled exactly as given.'}, ...refParts]}], generationConfig: {responseModalities: ['TEXT', 'IMAGE'], ...cfg}});
     let r;
-    try { r = await post(url, {}, body({imageConfig: {aspectRatio: {wide: '3:2', square: '1:1', tall: '2:3'}[shape] || '3:2', imageSize: '2K'}})); }
-    catch (e) { if (!/HTTP 400/.test(e.message)) throw e; r = await post(url, {}, body({})); }
+    try { r = await post(url, gemKey(), body({imageConfig: {aspectRatio: {wide: '3:2', square: '1:1', tall: '2:3'}[shape] || '3:2', imageSize: '2K'}})); }
+    catch (e) { if (!/HTTP 400/.test(e.message)) throw e; r = await post(url, gemKey(), body({})); }
     const u = r.usageMetadata || {}, pm = price()[S.m_gimg] || [2, 12, 120];
     meter('gemini', u.candidatesTokenCount ? ((u.promptTokenCount || 0) * pm[0] + u.candidatesTokenCount * (pm[2] || pm[1])) / 1e6 : price().gemini_image_estimate);
     const d = (r.candidates?.[0]?.content?.parts || []).find(x => x.inlineData)?.inlineData;
@@ -213,6 +213,8 @@ async function research(instructions, input){
 
 /* ---------- Gemini ---------- */
 const GEM = 'https://generativelanguage.googleapis.com/v1beta/models/';
+/* Gemini key goes in a header, never in the URL (URLs end up in logs and browser history). */
+function gemKey(){ return {'x-goog-api-key': need('k_gemini')}; }
 const hasGem = () => DEMO || !!S.k_gemini;
 async function gemini(system, prompt, {web = false, images = [], model = S.m_gem, mock, max = 8000} = {}){
   capCheck();
@@ -221,12 +223,12 @@ async function gemini(system, prompt, {web = false, images = [], model = S.m_gem
   // Gemini's thinking tokens come out of maxOutputTokens, so never ask for a tiny budget
   const body = {systemInstruction: {parts: [{text: system + CUR_RULES}]}, contents: [{role: 'user', parts}], generationConfig: {maxOutputTokens: Math.max(max, 2048)}};
   if (web) body.tools = [{google_search: {}}];
-  const url = GEM + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(need('k_gemini'));
-  let r = await post(url, {}, body);
+  const url = GEM + encodeURIComponent(model) + ':generateContent';
+  let r = await post(url, gemKey(), body);
   const empty = x => !(x.candidates?.[0]?.content?.parts || []).some(p => p.text && !p.thought);
   if (empty(r) && r.candidates?.[0]?.finishReason === 'MAX_TOKENS') {
     const u0 = r.usageMetadata || {}; meter('gemini', tokCost(model, u0.promptTokenCount || 0, (u0.candidatesTokenCount || 0) + (u0.thoughtsTokenCount || 0)));
-    body.generationConfig.maxOutputTokens = Math.min(65536, body.generationConfig.maxOutputTokens * 4); r = await post(url, {}, body);
+    body.generationConfig.maxOutputTokens = Math.min(65536, body.generationConfig.maxOutputTokens * 4); r = await post(url, gemKey(), body);
   }
   const c = r.candidates?.[0], u = r.usageMetadata || {}, g = c?.groundingMetadata;
   meter('gemini', tokCost(model, u.promptTokenCount || 0, (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0)) + (g ? (g.webSearchQueries || []).length * price().google_search : 0));
@@ -248,10 +250,10 @@ function wavFromPcm(b64, rate = 24000){
 async function geminiSpeak(text, style){
   capCheck();
   if (DEMO) { await sleep(400); meter('gemini', price().tts_estimate); const n = 4800, pcm = new Uint8Array(n * 2); return wavFromPcm(btoa(String.fromCharCode(...pcm)), 24000); }
-  const url = GEM + encodeURIComponent(S.m_tts) + ':generateContent?key=' + encodeURIComponent(need('k_gemini'));
+  const url = GEM + encodeURIComponent(S.m_tts) + ':generateContent';
   let r;
-  try { r = await post(url, {}, {contents: [{role: 'user', parts: [{text, ...(style ? {speech_metadata: {style}} : {})}]}], generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {voice: S.tts_voice}}}}); }
-  catch (e) { if (!/HTTP 400/.test(e.message)) throw e; r = await post(url, {}, {contents: [{role: 'user', parts: [{text: (style ? `Say in a ${style} voice: ` : '') + text}]}], generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: S.tts_voice}}}}}); }
+  try { r = await post(url, gemKey(), {contents: [{role: 'user', parts: [{text, ...(style ? {speech_metadata: {style}} : {})}]}], generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {voice: S.tts_voice}}}}); }
+  catch (e) { if (!/HTTP 400/.test(e.message)) throw e; r = await post(url, gemKey(), {contents: [{role: 'user', parts: [{text: (style ? `Say in a ${style} voice: ` : '') + text}]}], generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: S.tts_voice}}}}}); }
   const u = r.usageMetadata || {}; meter('gemini', tokCost(S.m_tts, u.promptTokenCount || 0, u.candidatesTokenCount || 0) || price().tts_estimate);
   const d = (r.candidates?.[0]?.content?.parts || []).find(x => x.inlineData)?.inlineData;
   if (!d) throw new Error('Gemini returned no audio');

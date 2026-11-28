@@ -5,7 +5,7 @@ function fileName(title, ext){ return (title || 'echelon').replace(/[^\w\- ]+/g,
 function downloadButtons(files){
   $('dl').innerHTML = ''; freeURLs('dl');
   for (const f of files) {
-    const a = document.createElement('a'); a.href = objURL('dl', f.blob); a.download = f.name; a.textContent = 'Download ' + f.label;
+    const a = document.createElement('a'); a.href = dlURL('dl', f.blob); a.download = f.name; a.textContent = 'Download ' + f.label;
     a.style.cssText = 'display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:10px;background:linear-gradient(100deg,#ffe6a8 0%,#f5b94e 50%,#e8892a 100%);color:#0b1633;font-weight:600;text-decoration:none;font-weight:500';
     $('dl').appendChild(a);
     if (navigator.canShare && navigator.canShare({files: [new File([f.blob], f.name, {type: f.blob.type})]})) {

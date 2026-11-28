@@ -91,7 +91,7 @@ function blockedHere(){
   d.innerHTML = `<div style="max-width:560px;background:#0e1c44;border:1px solid #f5b94e;border-radius:18px;padding:22px 24px;color:#eef2fb;font:16px/1.55 Inter,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5)">
   <h2 style="margin:0 0 8px;color:#f5b94e;font:600 22px 'Space Grotesk',sans-serif">Echelon can't save anything here</h2>
   <p style="margin:0 0 12px">${inViewer ? 'This page is open inside a viewer (SharePoint, OneDrive or Teams)' : 'This browser window'} blocks the storage Echelon uses for your library, settings and history, so it can't run.</p>
-  <ol style="margin:0 0 12px;padding-left:22px"><li>Download <b>index.html</b> (the download arrow, or ⋯ → Download).</li><li>Open your <b>Downloads</b> folder and double-click the file. The address should start with <b>file:///</b>.</li></ol>
+  <ol style="margin:0 0 12px;padding-left:22px"><li>Open <b>github.com/klassen580/Echelon</b>, tap <b>Code</b> → <b>Download ZIP</b>.</li><li>Unzip it, open the folder and double-click <b>index.html</b>. Keep the whole folder together: the app needs its <b>css</b> and <b>js</b> folders. The address should start with <b>file:///</b>.</li></ol>
   <p style="margin:0;color:#aeb9d6;font-size:14px">Private or InPrivate windows and some company settings can also block storage. If it still appears, try a normal window or another browser.</p></div>`;
   (document.body || document.documentElement).appendChild(d);
 }
@@ -112,6 +112,8 @@ function setFull(html){
 /* Object URLs for downloads are revoked when the list that showed them is redrawn. */
 const OURLS = {};
 function objURL(group, blob){ const u = URL.createObjectURL(blob); (OURLS[group] = OURLS[group] || []).push(u); return u; }
+/* Download links: HTML files are handed over as plain bytes so "open in new tab" can't run them on Echelon's own origin (where the keys are). */
+function dlURL(group, blob){ return objURL(group, /html/i.test(blob.type || '') ? new Blob([blob], {type: 'application/octet-stream'}) : blob); }
 function freeURLs(group){ for (const u of OURLS[group] || []) try { URL.revokeObjectURL(u); } catch (e) {} OURLS[group] = []; }
 /* Storage problems are reported instead of leaving a run waiting forever. */
 let DBWARNED = 0;

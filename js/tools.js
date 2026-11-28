@@ -125,7 +125,7 @@ function showSum(run, live){
   $('sumtitle').textContent = run.title; $('summd').innerHTML = md(run.md);
   $('sumcost').textContent = `${run.demo ? 'Demo estimate' : 'Cost'}: ${money(run.cost?.total || 0)} · ${new Date(run.at).toLocaleString()}`;
   const box = $('sumdl'); box.innerHTML = ''; freeURLs('sum');
-  for (const f of run.files) { const a = document.createElement('a'); a.href = objURL('sum', f.blob); a.download = f.name; a.textContent = 'Download ' + f.label;
+  for (const f of run.files) { const a = document.createElement('a'); a.href = dlURL('sum', f.blob); a.download = f.name; a.textContent = 'Download ' + f.label;
     a.style.cssText = 'display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border-radius:12px;background:linear-gradient(100deg,#ffe6a8 0%,#f5b94e 50%,#e8892a 100%);color:#0b1633;font-weight:600;text-decoration:none;font-weight:600'; box.appendChild(a); }
   $('sumanswers').innerHTML = (run.qa || []).map(x => `<div class="gi" style="margin-top:10px"><b>${esc(x.q)}</b><div class="md">${md(x.a)}</div></div>`).join('');
   const have = live && SUMDOCS.length; $('sumqa').hidden = false;
@@ -172,13 +172,13 @@ $('test').onclick = async () => {
   DEMO = false;
   if (S.k_anthropic) await check('Claude', () => claude('Reply with OK.', 'ping', {max: 5}));
   if (S.k_openai) await check('OpenAI', () => post('https://api.openai.com/v1/responses', {Authorization: 'Bearer ' + S.k_openai}, {model: S.m_gpt, input: 'Reply with OK.', max_output_tokens: 16}));
-  if (S.k_gemini) await check('Gemini', () => post(GEM + encodeURIComponent(S.m_gem) + ':generateContent?key=' + encodeURIComponent(S.k_gemini), {}, {contents: [{role: 'user', parts: [{text: 'Reply with OK.'}]}], generationConfig: {maxOutputTokens: 16}}));
+  if (S.k_gemini) await check('Gemini', () => post(GEM + encodeURIComponent(S.m_gem) + ':generateContent', {'x-goog-api-key': S.k_gemini}, {contents: [{role: 'user', parts: [{text: 'Reply with OK.'}]}], generationConfig: {maxOutputTokens: 16}}));
   if (S.k_perplexity) await check('Perplexity', async () => { try { await post('https://api.perplexity.ai/v1/agent', {Authorization: 'Bearer ' + S.k_perplexity}, {effort: 'fast', input: 'Reply with OK.', max_output_tokens: 16}); } catch (e) { if (e.network) e.message += ' - Claude web search will handle research instead'; throw e; } });
   const model = async (name, url, headers) => { try { const r = await fetch(url, {headers}); res.push(r.ok ? `<div class="ok">${name}: model found</div>` : `<div class="bad">${name}: model name not recognised (HTTP ${r.status}). Fix it in Settings, Models.</div>`); } catch (e) { res.push(`<div class="bad">${name}: could not check</div>`); } out.innerHTML = res.join(''); };
   const ah = {'x-api-key': S.k_anthropic, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true'}, oh = {Authorization: 'Bearer ' + S.k_openai};
   if (S.k_anthropic) for (const k of ['m_director', 'm_worker', 'm_builder', 'm_best', 'm_fast', 'm_improve']) await model('Claude ' + S[k], 'https://api.anthropic.com/v1/models/' + encodeURIComponent(S[k]), ah);
   if (S.k_openai) for (const k of ['m_gpt', 'm_img', 'm_edit']) await model('OpenAI ' + S[k], 'https://api.openai.com/v1/models/' + encodeURIComponent(S[k]), oh);
-  if (S.k_gemini) for (const k of ['m_gem', 'm_gem_review', 'm_gimg', 'm_tts']) await model('Gemini ' + S[k], GEM + encodeURIComponent(S[k]) + '?key=' + encodeURIComponent(S.k_gemini), {});
+  if (S.k_gemini) for (const k of ['m_gem', 'm_gem_review', 'm_gimg', 'm_tts']) await model('Gemini ' + S[k], GEM + encodeURIComponent(S[k]), {'x-goog-api-key': S.k_gemini});
   if (S.k_openai) res.push('<div class="hint">If images fail later with "organization must be verified", complete Verify Organization in your OpenAI settings.</div>');
   out.innerHTML = res.join('');
   if (!res.length) out.textContent = 'Add at least one key first.';
